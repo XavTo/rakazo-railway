@@ -1,0 +1,380 @@
+{
+  "buckets": {
+    "e38cff0e-21f6-4b7c-8448-5792418ec398": {
+      "name": "Homes"
+    }
+  },
+  "services": {
+    "1aa6a188-478e-4dd4-b1bb-d6a1f99e9505": {
+      "deploy": {
+        "healthcheckPath": "/ready",
+        "restartPolicyMaxRetries": 2,
+        "restartPolicyType": "ON_FAILURE",
+        "startCommand": "/bin/sh -ec 'cd /app/apps/api && node dist/cli/migrate-database.js && unset DATABASE_MIGRATION_URL && node dist/cli/bootstrap-owner.js && unset OWNER_PASSWORD && exec node --enable-source-maps dist/index.js'"
+      },
+      "icon": "https://raw.githubusercontent.com/elie222/rakazo/v0.40.0/apps/www/public/brand/kit/rakazo-logo.png",
+      "name": "API",
+      "source": {
+        "image": "ghcr.io/elie222/rakazo/app@sha256:9a12299a900ce8ea9cd6460a2a963c90be9b9fc0c77b3f7e68ff0373f2985b22"
+      },
+      "variables": {
+        "AGENT_RUNTIME": {
+          "isOptional": false,
+          "defaultValue": "pi",
+          "description": "Use the Pi agent runtime included in this release."
+        },
+        "API_HOST": {
+          "isOptional": false,
+          "defaultValue": "0.0.0.0",
+          "description": "Listen on the container network so the private web proxy can connect."
+        },
+        "API_URL": {
+          "defaultValue": "https://${{Web.RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Public HTTPS origin for browser API requests."
+        },
+        "BETTER_AUTH_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "isOptional": false,
+          "description": "Generated session signing secret. Keep it stable to preserve sessions."
+        },
+        "BETTER_AUTH_URL": {
+          "defaultValue": "https://${{Web.RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Authentication callback origin. Update together with WEB_ORIGIN when moving domains."
+        },
+        "CONTENT_ENCRYPTION": {
+          "isOptional": false,
+          "defaultValue": "on",
+          "description": "Encrypt supported application content at rest. Leave enabled."
+        },
+        "DATABASE_MIGRATION_URL": {
+          "defaultValue": "postgresql://postgres:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/rakazo",
+          "isOptional": false,
+          "description": "Privileged database login used during schema migration. Keep out of the worker."
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://rakazo_runtime:${{Postgres.APP_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/rakazo",
+          "isOptional": false,
+          "description": "Private PostgreSQL runtime connection with row-level security."
+        },
+        "DATA_DIR": {
+          "isOptional": false,
+          "defaultValue": "/data",
+          "description": "Writable local staging directory. Durable homes use the bucket."
+        },
+        "ENCRYPTION_KEY": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "isOptional": false,
+          "description": "Generated 32-byte hex key. Back it up separately before storing any data."
+        },
+        "HOME_STORAGE_INCREMENTAL": {
+          "isOptional": false,
+          "defaultValue": "false",
+          "description": "Keep full saves until every restore reader supports incremental zstd archives."
+        },
+        "OBJECT_STORAGE_ACCESS_KEY_ID": {
+          "defaultValue": "${{Homes.ACCESS_KEY_ID}}",
+          "isOptional": false,
+          "description": "Access ID supplied by the private Homes bucket."
+        },
+        "OBJECT_STORAGE_BUCKET": {
+          "defaultValue": "${{Homes.BUCKET}}",
+          "isOptional": false,
+          "description": "S3 name of this installation’s dedicated bucket."
+        },
+        "OBJECT_STORAGE_ENDPOINT": {
+          "defaultValue": "${{Homes.ENDPOINT}}",
+          "isOptional": false,
+          "description": "HTTPS storage endpoint supplied by Railway."
+        },
+        "OBJECT_STORAGE_PATH_STYLE": {
+          "isOptional": false,
+          "defaultValue": "true",
+          "description": "Send the bucket name in the S3 request path."
+        },
+        "OBJECT_STORAGE_REGION": {
+          "defaultValue": "${{Homes.REGION}}",
+          "isOptional": false,
+          "description": "Use the region supplied by the bucket for request signing."
+        },
+        "OBJECT_STORAGE_SECRET_ACCESS_KEY": {
+          "defaultValue": "${{Homes.SECRET_ACCESS_KEY}}",
+          "isOptional": false,
+          "description": "Private S3 signing key. Never copy it to a bot."
+        },
+        "OWNER_EMAIL": {
+          "isOptional": false,
+          "description": "Enter your email for the initial verified owner account. Public signup stays closed."
+        },
+        "OWNER_PASSWORD": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "isOptional": false,
+          "description": "Generated initial password. Change it in account settings after signing in."
+        },
+        "PORT": {
+          "isOptional": false,
+          "defaultValue": "3100",
+          "description": "Internal HTTP port used by the Railway health probe."
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "isOptional": false,
+          "defaultValue": "60",
+          "description": "Requested shutdown grace period in seconds. Wait for checkpoints before updating."
+        },
+        "SANDBOX_IDLE_MS": {
+          "isOptional": false,
+          "defaultValue": "600000",
+          "description": "Ask Rakazo to sleep an idle computer after ten minutes."
+        },
+        "SANDBOX_MAX_COMPUTERS_PER_USER": {
+          "isOptional": false,
+          "defaultValue": "1",
+          "description": "Limit each user to one computer. This does not impose a spending cap."
+        },
+        "SANDBOX_PROVIDER": {
+          "isOptional": false,
+          "defaultValue": "none",
+          "description": "Computer backend. Leave disabled until a separate sandbox environment is configured."
+        },
+        "SCREEN_PROXY_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "isOptional": false,
+          "description": "Shared API and web secret for screen sessions. Keep private."
+        },
+        "SIGNUPS_ENABLED": {
+          "isOptional": false,
+          "defaultValue": "false",
+          "description": "Keep false to prevent public registration on every API restart."
+        },
+        "WAKEUP_DRIVER": {
+          "isOptional": false,
+          "defaultValue": "graphile",
+          "description": "Use the PostgreSQL-backed Graphile job queue."
+        },
+        "WEB_ORIGIN": {
+          "defaultValue": "https://${{Web.RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Browser origin allowed to initiate authenticated requests."
+        }
+      }
+    },
+    "24decb43-57d0-4f8f-8e29-0820513fbaad": {
+      "deploy": {
+        "healthcheckPath": "/",
+        "restartPolicyMaxRetries": 2,
+        "restartPolicyType": "ON_FAILURE",
+        "startCommand": "/bin/sh -ec 'cd /app/apps/web && exec node_modules/.bin/vite preview --host 0.0.0.0 --port 5173'"
+      },
+      "icon": "https://raw.githubusercontent.com/elie222/rakazo/v0.40.0/apps/www/public/brand/kit/rakazo-logo.png",
+      "name": "Web",
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:5173": {
+            "port": 5173
+          }
+        }
+      },
+      "source": {
+        "image": "ghcr.io/elie222/rakazo/app@sha256:9a12299a900ce8ea9cd6460a2a963c90be9b9fc0c77b3f7e68ff0373f2985b22"
+      },
+      "variables": {
+        "API_PROXY_TARGET": {
+          "defaultValue": "http://${{API.RAILWAY_PRIVATE_DOMAIN}}:3100",
+          "isOptional": false,
+          "description": "Private route to the API. Do not assign a public API domain."
+        },
+        "API_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Public HTTPS origin for browser API requests."
+        },
+        "PORT": {
+          "isOptional": false,
+          "defaultValue": "5173",
+          "description": "Internal HTTP port used by the Railway health probe."
+        },
+        "RAKAZO_ALLOWED_HOSTS": {
+          "isOptional": false,
+          "defaultValue": "healthcheck.railway.app",
+          "description": "Accept Railway health probes in addition to the public hostname."
+        },
+        "RAKAZO_HOST": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Public hostname served by the web UI."
+        },
+        "SCREEN_PROXY_SECRET": {
+          "defaultValue": "${{API.SCREEN_PROXY_SECRET}}",
+          "isOptional": false,
+          "description": "Shared API and web secret for screen sessions. Keep private."
+        }
+      }
+    },
+    "3f7b8a5f-2a93-4da6-b18a-5ec7124fee6c": {
+      "deploy": {
+        "healthcheckPath": null,
+        "restartPolicyMaxRetries": 2,
+        "restartPolicyType": "ON_FAILURE",
+        "startCommand": "/bin/sh -ec 'cd /app/apps/worker && for i in $(seq 1 90); do if node -e \"fetch(process.env.READY_URL).then(r=>process.exit(r.ok?0:1))\"; then exec node --enable-source-maps dist/index.js; fi; sleep 3; done; exit 1'"
+      },
+      "icon": "https://raw.githubusercontent.com/elie222/rakazo/v0.40.0/apps/www/public/brand/kit/rakazo-logo.png",
+      "name": "Worker",
+      "source": {
+        "image": "ghcr.io/elie222/rakazo/app@sha256:9a12299a900ce8ea9cd6460a2a963c90be9b9fc0c77b3f7e68ff0373f2985b22"
+      },
+      "variables": {
+        "AGENT_RUNTIME": {
+          "isOptional": false,
+          "defaultValue": "pi",
+          "description": "Use the Pi agent runtime included in this release."
+        },
+        "API_URL": {
+          "defaultValue": "https://${{Web.RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Public HTTPS origin for browser API requests."
+        },
+        "CONTENT_ENCRYPTION": {
+          "isOptional": false,
+          "defaultValue": "on",
+          "description": "Encrypt supported application content at rest. Leave enabled."
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://rakazo_runtime:${{Postgres.APP_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/rakazo",
+          "isOptional": false,
+          "description": "Private PostgreSQL runtime connection with row-level security."
+        },
+        "DATA_DIR": {
+          "isOptional": false,
+          "defaultValue": "/data",
+          "description": "Writable local staging directory. Durable homes use the bucket."
+        },
+        "ENCRYPTION_KEY": {
+          "defaultValue": "${{API.ENCRYPTION_KEY}}",
+          "isOptional": false,
+          "description": "Generated 32-byte hex key. Back it up separately before storing any data."
+        },
+        "HOME_STORAGE_INCREMENTAL": {
+          "isOptional": false,
+          "defaultValue": "false",
+          "description": "Keep full saves until every restore reader supports incremental zstd archives."
+        },
+        "OBJECT_STORAGE_ACCESS_KEY_ID": {
+          "defaultValue": "${{Homes.ACCESS_KEY_ID}}",
+          "isOptional": false,
+          "description": "Access ID supplied by the private Homes bucket."
+        },
+        "OBJECT_STORAGE_BUCKET": {
+          "defaultValue": "${{Homes.BUCKET}}",
+          "isOptional": false,
+          "description": "S3 name of this installation’s dedicated bucket."
+        },
+        "OBJECT_STORAGE_ENDPOINT": {
+          "defaultValue": "${{Homes.ENDPOINT}}",
+          "isOptional": false,
+          "description": "HTTPS storage endpoint supplied by Railway."
+        },
+        "OBJECT_STORAGE_PATH_STYLE": {
+          "isOptional": false,
+          "defaultValue": "true",
+          "description": "Send the bucket name in the S3 request path."
+        },
+        "OBJECT_STORAGE_REGION": {
+          "defaultValue": "${{Homes.REGION}}",
+          "isOptional": false,
+          "description": "Use the region supplied by the bucket for request signing."
+        },
+        "OBJECT_STORAGE_SECRET_ACCESS_KEY": {
+          "defaultValue": "${{Homes.SECRET_ACCESS_KEY}}",
+          "isOptional": false,
+          "description": "Private S3 signing key. Never copy it to a bot."
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "isOptional": false,
+          "defaultValue": "60",
+          "description": "Requested shutdown grace period in seconds. Wait for checkpoints before updating."
+        },
+        "READY_URL": {
+          "defaultValue": "http://${{API.RAILWAY_PRIVATE_DOMAIN}}:3100/ready",
+          "isOptional": false,
+          "description": "Private database readiness endpoint the worker checks before starting."
+        },
+        "SANDBOX_IDLE_MS": {
+          "isOptional": false,
+          "defaultValue": "600000",
+          "description": "Ask Rakazo to sleep an idle computer after ten minutes."
+        },
+        "SANDBOX_MAX_COMPUTERS_PER_USER": {
+          "isOptional": false,
+          "defaultValue": "1",
+          "description": "Limit each user to one computer. This does not impose a spending cap."
+        },
+        "SANDBOX_PROVIDER": {
+          "isOptional": false,
+          "defaultValue": "none",
+          "description": "Computer backend. Leave disabled until a separate sandbox environment is configured."
+        },
+        "SIGNUPS_ENABLED": {
+          "isOptional": false,
+          "defaultValue": "false",
+          "description": "Keep false to prevent public registration on every API restart."
+        },
+        "WAKEUP_DRIVER": {
+          "isOptional": false,
+          "defaultValue": "graphile",
+          "description": "Use the PostgreSQL-backed Graphile job queue."
+        },
+        "WEB_ORIGIN": {
+          "defaultValue": "https://${{Web.RAILWAY_PUBLIC_DOMAIN}}",
+          "isOptional": false,
+          "description": "Browser origin allowed to initiate authenticated requests."
+        }
+      }
+    },
+    "4bd3e8d9-bf63-4e6e-b3bb-2996d2592cfe": {
+      "deploy": {
+        "healthcheckPath": null,
+        "restartPolicyMaxRetries": 2,
+        "restartPolicyType": "ON_FAILURE",
+        "startCommand": null
+      },
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "source": {
+        "image": "postgres@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea"
+      },
+      "variables": {
+        "APP_PASSWORD": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "isOptional": false,
+          "description": "Generated password for the restricted application login created by migrations."
+        },
+        "PGDATA": {
+          "isOptional": false,
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "PostgreSQL cluster directory beneath the persistent mount."
+        },
+        "POSTGRES_DB": {
+          "isOptional": false,
+          "defaultValue": "rakazo",
+          "description": "Dedicated database name shared by the two connection strings."
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "isOptional": false,
+          "description": "Generated database owner password. Changing it requires SQL rotation."
+        },
+        "POSTGRES_USER": {
+          "isOptional": false,
+          "defaultValue": "postgres",
+          "description": "Initial PostgreSQL administrator used only for setup and migration."
+        }
+      },
+      "volumeMounts": {
+        "4bd3e8d9-bf63-4e6e-b3bb-2996d2592cfe": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  }
+}
